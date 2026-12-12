@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Uzay Avcısı</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#05040a">
+<meta name="theme-color" content="#12141C">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,7 +14,7 @@
 
 <meta name="claude:search" content="Telefonda parmakla oynanan dikey bir uzay nişancı arcade oyunu. Oyuncu gemisini sürükler, otomatik ateş eder, dalga dalga gelen uzaylıları ve bossları vurur, kredi toplar. Her dalgada kaçılacak engeller ve kara delik, altın drone gibi sürprizler vardır. Hikâye modunda bölüm bölüm ilerler, gemiye özel yetenekler ve çift dokunuşla kaçış hamlesi kullanır. Hangarda gemi alır ve geliştirir, günlük görevler, seri ödülleri, başarımlar ve seviye sistemi vardır. Siyah zemin, neon macenta ve camgöbeği renkler, ızgaralı neon şehir üzerinde cyberpunk tarzında; Galaga ve Space Shooter benzeri.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#05040a;--ink:#e8f7ff;--mut:#8a93b8;--acc:#00f0ff;--mag:#ff2a6d;--hot:#ff2a6d;--cy:#00f0ff;--yl:#f5ff3a;--line:#2a2346;--card:#0d0b18}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -113,6 +113,26 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
 input[type=range]{width:140px;accent-color:var(--cy);min-height:44px}
 .log{padding:14px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--cy)}.log b{display:block;font:800 13px Orbitron,sans-serif;color:var(--cy);margin-bottom:4px}.log.lk{opacity:.45;border-left-color:var(--line)}@keyframes bump{50%{transform:scale(1.35)}}
 .note{font-size:14px;color:var(--mut)}
+#splash{position:fixed;inset:0;z-index:50;background:#12141C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;font-family:Inter,system-ui,sans-serif;color:#fff;transition:opacity .7s ease,visibility .7s;cursor:pointer}
+#splash.out{opacity:0;visibility:hidden}
+.sp-in{display:flex;align-items:center;gap:22px}
+#splash .elogo{width:78px;height:78px;flex:none}
+.ering{stroke-dasharray:380;stroke-dashoffset:380;animation:edraw 1s cubic-bezier(.6,0,.2,1) .15s forwards}
+.ebar{transform-origin:47px 100px;transform:scaleX(0);animation:ebar .55s cubic-bezier(.2,.8,.2,1) .95s forwards}
+.sp-w{opacity:0;transform:translateX(-10px);animation:efade .6s ease 1.15s forwards}
+.sp-w b{display:block;font-weight:600;font-size:38px;letter-spacing:-.02em;line-height:1}
+.sp-w span{display:block;margin-top:8px;font-size:12px;letter-spacing:.32em;color:#A9AFC6}
+.sp-sub{font-size:13px;letter-spacing:.3em;color:#6f7590;opacity:0;animation:efade .6s ease 1.6s forwards;text-transform:uppercase}
+@keyframes edraw{to{stroke-dashoffset:0}}@keyframes ebar{to{transform:scaleX(1)}}@keyframes efade{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ering{stroke-dashoffset:0}.ebar{transform:none}.sp-w,.sp-sub{opacity:1;transform:none}}
+#infop{z-index:5}
+.info{display:grid;justify-items:center;gap:16px;text-align:center;padding:26px 18px;background:#12141C;border:1px solid #2a2e3d;font-family:Inter,system-ui,sans-serif}
+.info .elogo{width:64px;height:64px}
+.info b{font-weight:600;font-size:26px;letter-spacing:-.01em;color:#fff}
+.info small{font-size:12px;letter-spacing:.3em;color:#A9AFC6}
+.info p{font-size:17px;line-height:1.5;color:#d6dbef;max-width:30ch}
+.info .ver{font-size:13px;color:#6f7590}
+.info a{color:#8f9bff}
 #perk{background:#05040ae8}
 .pcs{display:grid;gap:12px;width:min(340px,100%)}
 .pc{display:grid;gap:4px;text-align:start;padding:16px 16px 16px 20px;background:linear-gradient(100deg,#0d0b18,#160c24);border:1px solid var(--cy);border-left:4px solid var(--mag);color:var(--ink);cursor:pointer;opacity:0;animation:pin .45s cubic-bezier(.2,.9,.2,1.2) forwards;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
@@ -124,6 +144,10 @@ input[type=range]{width:140px;accent-color:var(--cy);min-height:44px}
 .bar i{transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
 .seab{width:min(320px,100%);display:grid;gap:6px;font-size:14px;color:var(--mut)}.seab .bar i{background:linear-gradient(90deg,var(--yl),var(--mag))}
 </style>
+<div id="splash" role="img" aria-label="Elpio Games">
+ <div class="sp-in"><svg class="elogo" viewBox="0 0 200 200" aria-hidden="true"><path class="ering" d="M 168 100 A 68 68 0 1 0 148 148" fill="none" stroke="#fff" stroke-width="30"/><rect class="ebar" x="47" y="85" width="136" height="30" fill="#5B6CFF"/></svg><div class="sp-w"><b>Elpio Games</b><span>OYUN STÜDYOSU</span></div></div>
+ <div class="sp-sub">sunar</div>
+</div>
 <div id="wrap"><div id="box" data-s="menu">
 <canvas id="c"></canvas>
 <div id="hud">
@@ -152,7 +176,7 @@ input[type=range]{width:140px;accent-color:var(--cy);min-height:44px}
  <button class="btn alt" data-act="top">SKORLAR</button>
  <button class="btn alt" data-act="arch">ARŞİV<span class="badge" id="abadge" hidden>!</span></button>
  </div>
- <button class="back" data-act="setp">AYARLAR</button>
+ <div class="row"><button class="back" data-act="setp">AYARLAR</button><button class="back" data-act="info">BİLGİ</button></div>
 </div>
 
 <div class="scr pan" id="hangar" hidden>
@@ -211,6 +235,16 @@ input[type=range]{width:140px;accent-color:var(--cy);min-height:44px}
 <div class="scr pan" id="setp" hidden>
  <div class="top"><button class="back" data-act="menu">‹ Geri</button><h2>Ayarlar</h2><span></span></div>
  <div class="list" id="slist2"></div>
+</div>
+
+<div class="scr pan" id="infop" hidden>
+ <div class="top"><button class="back" data-act="menu">‹ Geri</button><h2>Bilgi</h2><span></span></div>
+ <div class="info"><svg class="elogo" viewBox="0 0 200 200" aria-hidden="true"><path d="M 168 100 A 68 68 0 1 0 148 148" fill="none" stroke="#fff" stroke-width="30"/><rect x="47" y="85" width="136" height="30" fill="#5B6CFF"/></svg><div><b>Elpio Games</b><br><small>OYUN STÜDYOSU</small></div>
+  <p><strong>Yapım: Elpio Games</strong></p>
+  <p>Yorumlarınızı ve desteklerinizi bekliyoruz. Oyunu beğendiysen Google Play'de puan vermeyi ve yorum yazmayı unutma.</p>
+  <p class="ver">Uzay Avcısı · Sürüm 1.1</p>
+  <p class="ver"><a href="https://berkbatuu.github.io/gizlilik.html" target="_blank" rel="noopener">Gizlilik politikası</a></p>
+ </div>
 </div>
 
 <div class="scr pan" id="arch" hidden>
@@ -1143,6 +1177,7 @@ document.addEventListener('click',e=>{
  else if(a==='deal')takeDeal(k);
  else if(a==='setp')show('setp');
  else if(a==='arch')show('arch');
+ else if(a==='info')show('infop');
  else if(a==='tutskip'){if(tut)endTut()}
  else if(a==='set'){if(k==='ctl')S.ctl=S.ctl==='abs'?'rel':'abs';else if(k==='tut'){S.tut=0;save();startRun('normal');return}else if(k==='mus'){S.mus=S.mus?0:1;music()}else S[k]=S[k]?0:1;save();render('setp')}
  else if(a==='ab')useAb();
@@ -1175,6 +1210,7 @@ function submitLB(){lbBusy=lbBusy.then(async()=>{if(!DB||!UID||S.dd.day!==today(
 function muteUI(){$('mute').classList.toggle('off',!!S.mute);$('mute').setAttribute('aria-pressed',S.mute?'true':'false')}
 muteUI();
 show('menu');
+{const sp=$('splash');let gone=0;const hide=()=>{if(gone)return;gone=1;sp.classList.add('out');setTimeout(()=>sp.remove(),800)};sp.addEventListener('click',hide);setTimeout(hide,2900)}
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>

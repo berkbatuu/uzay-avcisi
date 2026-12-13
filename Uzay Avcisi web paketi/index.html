@@ -22,6 +22,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1
 h1,h2,.btn,.big,#hud,.pill,.sm,.back{font-family:Orbitron,Rajdhani,sans-serif;font-weight:800;letter-spacing:.04em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<!-- ===== ELPIO GAMES · ÖDÜLLÜ REKLAM (AdSense H5 Games Ads) =====
+ 1) ca-pub-XXXXXXXXXXXXXXXX yazan yere kendi AdSense yayıncı kimliğini yaz.
+ 2) data-adbreak-test="on" = TEST reklamı. Play Store'a göndermeden önce bu parçayı sil.
+-->
+<script async data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-adbreak-test="on" data-ad-frequency-hint="30s" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" crossorigin="anonymous"></script>
+<script>window.adsbygoogle=window.adsbygoogle||[];var adBreak=function(o){adsbygoogle.push(o)},adConfig=adBreak;try{adConfig({preloadAdBreaks:'on',sound:'on'})}catch(e){}</script>
 </head>
 <body>
 <style>
@@ -267,9 +273,10 @@ input[type=range]{width:140px;accent-color:var(--cy);min-height:44px}
 </div>
 
 <div class="scr" id="revive" hidden>
- <h2>SİSTEM ÇÖKTÜ</h2><p>Yeniden başlatma için kredi harca</p>
+ <h2>SİSTEM ÇÖKTÜ</h2><p>Kredi harca ya da kısa bir reklam izle</p>
  <div class="rev" id="revt">5</div>
- <button class="btn" data-act="revive">YENİDEN BAŞLAT ¤300</button>
+ <button class="btn" id="revad" style="display:none"></button>
+ <button class="btn alt" data-act="revive" id="revcr">YENİDEN BAŞLAT ¤300</button>
  <button class="back" data-act="skip">Geç</button>
 </div>
 
@@ -281,6 +288,7 @@ input[type=range]{width:140px;accent-color:var(--cy);min-height:44px}
  <div class="stats" id="fstats"></div>
  <div class="seab"><div class="top"><span id="fsea">Sezon</span><span id="fsp"></span></div><div class="bar"><i id="fseab" style="width:0"></i></div></div>
  <div class="lv"><div class="top"><span id="flv">Seviye 1</span><span id="fxp"></span></div><div class="bar"><i id="fxpb" style="width:0"></i></div></div>
+ <button class="btn" id="dblad" style="display:none"></button>
  <button class="btn" data-act="again" id="again">TEKRAR</button>
  <button class="btn alt" data-act="menu">MENÜ</button>
 </div>
@@ -380,6 +388,27 @@ const SEC=['#ff2a6d','#00f0ff','#b14dff','#f5ff3a','#39ff9c','#ff7a1a'];
 const PW={dbl:['#00f0ff','Ç','Çoklu atış'],laser:['#ff2a6d','L','Delici lazer'],mis:['#ff7a1a','F','Güdümlü füze'],shield:['#39ff9c','K','Kalkan'],mag:['#f5ff3a','M','Çekim alanı'],bomb:['#ffffff','E','+1 EMP'],life:['#ff2a6d','+','+1 Zırh']};
 const PWW=[['dbl',3],['laser',2],['mis',2],['shield',2],['mag',1.5],['bomb',1.5],['life',1]];
 const REV=300;
+/* ===== ELPIO ADS · ödüllü reklam yardımcısı ===== */
+const Ads={open:false,n:0,
+ hide(el){if(el){el._tok=0;el.style.display='none';el.onclick=null}},
+ // el: buton, name: yerleşim adı, label: buton yazısı, onReward: ödül, onNone: reklam yoksa
+ btn(el,name,label,onReward,onNone){if(!el)return;const tok=el._tok=++Ads.n;let ready=false,done=false;
+  const set=d=>{el.disabled=d;el.classList.toggle('dis',d)};
+  el.style.display='';set(true);el.textContent='REKLAM YÜKLENİYOR…';el.onclick=null;
+  const ok=()=>el._tok===tok;
+  const fail=()=>{if(ready||done||!ok())return;done=true;Ads.hide(el);onNone&&onNone()};
+  const to=setTimeout(fail,6000);
+  try{adBreak({type:'reward',name,
+   beforeAd:()=>{Ads.open=true;Ads.mute(1)},
+   afterAd:()=>{Ads.open=false;Ads.mute(0)},
+   beforeReward:show=>{clearTimeout(to);if(done||!ok())return;ready=true;set(false);el.textContent=label;el.onclick=e=>{e.stopPropagation();if(el.disabled)return;set(true);show()}},
+   adViewed:()=>{if(!ok())return;Ads.hide(el);onReward()},
+   adDismissed:()=>{if(!ok())return;Ads.hide(el);Ads.msg('Ödül için reklamı sonuna kadar izle')},
+   adBreakDone:()=>{clearTimeout(to);if(!ready)fail()}})}catch(e){clearTimeout(to);fail()}},
+ mute(on){try{if(ac){on?ac.suspend():ac.resume()}}catch(e){}},
+ msg(s){try{toast(s)}catch(e){}}
+};
+
 const SYN=[['prc','crit','Zincir şimşek','Kritik vuruşlar yakındaki 2 düşmana sıçrar'],['drone','rate','Sürü zekâsı','Dronlar güdümlü füze atar'],['regen','hp','Faz zırhı','Kalkan kırılınca şok dalgası yayar'],['shot','dmg','Ağır top','Her 6. atışta delici bir top mermisi'],['odp','emp','EMP dolumu','EMP kullanınca Overdrive %50 dolar'],['cr','mag','Altın çağ','Her 60 kredide 1 EMP']];
 const BT={s:['Uçuşun burada biter, pilot.','Seni bekliyorduk.','Bu şehir artık bizim.'],p2:['Bu sadece bir kabuk.','Hasar raporu: önemsiz.','Kızdırıyorsun bizi.'],p3:['İMKÂNSIZ!','Sistemler kritik… ama sen de öyle.','Birlikte düşeceğiz!']};
 const DEALS=[['Kan anlaşması','Hasar +%60, ama 1 zırhını kaybet'],['Açgözlülük','Bu oyun boyunca krediler 2 kat, ama düşmanlar %25 hızlı'],['Kör inanç','2 rastgele modül, ama bütün EMP\'lerin gider'],['Cam kalp','Puanlar 2 kat, ama maksimum zırhın 1 olur'],['Karanlık pazar','+800 kredi, ama sonraki dalga 2 kat kalabalık']];
@@ -773,9 +802,9 @@ function hit(){
  if(P.pw.shield>0){P.pw.shield=0;inv=1;if(syn(2)){ring(P.x,P.y,'#39ff9c',140,.5);eb=eb.filter(b=>Math.hypot(b.x-P.x,b.y-P.y)>140);for(const e of enemies){if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<140){e.hp-=e.k==='boss'?e.mhp*.03:dmg()*10;if(e.hp<=0)kill(e)}}}ring(P.x,P.y,'#39ff9c',80,.4);snd(300,.2,'sine',.08,-200);boom(P.x,P.y,'#7dffa1',20);return}
  if(lives<=1&&!looped&&!revived&&Math.random()<.3){timeLoop();return}
  lives--;combo=0;inv=1.4;muffle();shake=.4;glitchT=.35;buzz(60);boom(P.x,P.y,'#00f0ff',30);snd(120,.4,'sawtooth',.1,-80);hud();
- if(lives<=0){boom(P.x,P.y,'#ffcf3f',60);if(!revived&&S.coins>=REV){setState('revive');revT=5;$('revt').textContent=5;$('revive').hidden=false}else setTimeout(finish,600),setState('dead')}
+ if(lives<=0){boom(P.x,P.y,'#ffcf3f',60);if(!revived){setState('revive');revT=6;$('revt').textContent=6;$('revcr').style.display=S.coins>=REV?'':'none';$('revive').hidden=false;Ads.btn($('revad'),'revive','REKLAM İZLE · ÜCRETSİZ DEVAM',()=>revive(1),()=>{if(state==='revive'&&S.coins<REV){$('revive').hidden=true;finish()}})}else setTimeout(finish,600),setState('dead')}
 }
-function revive(){if(S.coins<REV)return;S.coins-=REV;revived=1;lives=2;inv=3;eb=[];$('revive').hidden=true;setState('play');hud();save();snd(500,.4,'triangle',.08,600)}
+function revive(free){if(state!=='revive')return;if(!free){if(S.coins<REV)return;S.coins-=REV}Ads.hide($('revad'));revived=1;lives=2;inv=3;eb=[];$('revive').hidden=true;setState('play');hud();save();snd(500,.4,'triangle',.08,600)}
 let dlgQ=[],dlgDone=null,dlgTm=0,dlgFull='';
 function dialog(lines,done){dlgQ=lines.slice();dlgDone=done;hideAll();$('dlg').hidden=false;nextLine()}
 function nextLine(){const l=dlgQ.shift();clearInterval(dlgTm);if(!l){$('dlg').hidden=true;const d=dlgDone;dlgDone=null;if(d)d();return}
@@ -812,6 +841,7 @@ function finish(win){
  $('fstats').innerHTML=[['Toplanan kredi','¤ '+runCoins],['Ulaşılan dalga',wave],['En iyi kombo','x'+runCombo],['Kazanılan XP','+'+gx]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
  $('flv').textContent='Seviye '+S.lvl;$('fxp').textContent=S.xp+' / '+need(S.lvl);$('fxpb').style.width='0';
  $('over').hidden=false;
+ {const rc=runCoins;if(rc>0)Ads.btn($('dblad'),'double_credits','REKLAM İZLE · +'+fmt(rc)+' ¤ (2X)',()=>{S.coins+=rc;save();toast('+'+fmt(rc)+' ¤ eklendi');snd(900,.3,'triangle',.08,600)});else Ads.hide($('dblad'))}
  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('fxpb').style.width=(100*S.xp/need(S.lvl))+'%';$('fseab').style.width=(seaTier()>=25?100:100*(S.sea.sp%SPT)/SPT)+'%'}));
 }
 
@@ -827,7 +857,7 @@ function update(dt){
  if(state==='play'||state==='menu'||state==='panel'){const sk=SKINS[S.skin]&&mode!=='daily'?S.skin:'yok',sc=SKINS[sk].c,col=sc==='rgb'?`hsl(${(performance.now()/4)%360},100%,60%)`:(sc||sh().col),tx=state==='play'?P.x:W/2,ty=state==='play'?P.y:H*.88+Math.sin(performance.now()/600)*8+14;
   for(let i=0;i<(sk==='yok'?1:2);i++)parts.push({x:tx+(Math.random()-.5)*6,y:ty+16,vx:(Math.random()-.5)*20,vy:140+Math.random()*80,l:.3+Math.random()*.2,c:col})}
  flash=Math.max(0,flash-dt);shake=Math.max(0,shake-dt);
- if(state==='revive'){revT-=dt;const n=Math.ceil(revT);$('revt').textContent=Math.max(0,n);if(revT<=0){$('revive').hidden=true;finish()}return}
+ if(state==='revive'){if(Ads.open)return;revT-=dt;const n=Math.ceil(revT);$('revt').textContent=Math.max(0,n);if(revT<=0){Ads.hide($('revad'));$('revive').hidden=true;finish()}return}
  if(!play)return;
  inv=Math.max(0,inv-dt);for(const k in P.pw)P.pw[k]=Math.max(0,P.pw[k]-dt);
  if(comboT>0){comboT-=dt;if(comboT<=0){combo=0;hud()}}
@@ -1164,7 +1194,7 @@ document.addEventListener('click',e=>{
  else if(a==='quit'){$('paused').hidden=true;finish()}
  else if(a==='bomb')useBomb();
  else if(a==='revive')revive();
- else if(a==='skip'){$('revive').hidden=true;finish()}
+ else if(a==='skip'){Ads.hide($('revad'));$('revive').hidden=true;finish()}
  else if(a==='snd'){S.snd=S.snd?0:1;save();render('menu')}
  else if(a==='mus'){S.mus=S.mus?0:1;save();render('menu');music()}
  else if(a==='top')show('top');

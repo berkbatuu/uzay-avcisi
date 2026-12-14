@@ -248,7 +248,7 @@ input[type=range]{width:140px;accent-color:var(--cy);min-height:44px}
  <div class="info"><svg class="elogo" viewBox="0 0 200 200" aria-hidden="true"><path d="M 168 100 A 68 68 0 1 0 148 148" fill="none" stroke="#fff" stroke-width="30"/><rect x="47" y="85" width="136" height="30" fill="#5B6CFF"/></svg><div><b>Elpio Games</b><br><small>OYUN STÜDYOSU</small></div>
   <p><strong>Yapım: Elpio Games</strong></p>
   <p>Yorumlarınızı ve desteklerinizi bekliyoruz. Oyunu beğendiysen Google Play'de puan vermeyi ve yorum yazmayı unutma.</p>
-  <p class="ver">Uzay Avcısı · Sürüm 1.2</p>
+  <p class="ver">Uzay Avcısı · Sürüm 1.3</p>
   <p class="ver"><a href="https://berkbatuu.github.io/gizlilik.html" target="_blank" rel="noopener">Gizlilik politikası</a></p>
  </div>
 </div>
@@ -436,6 +436,10 @@ const DEF=()=>({vib:1,ctl:'rel',sens:1.3,lefty:0,tut:0,logs:[],mute:0,story:0,co
 function load(){const d=DEF();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){Object.assign(d,s);d.up={...DEF().up,...s.up};d.st={...DEF().st,...s.st}}else{const ob=+localStorage.getItem('uzayBest');if(ob)d.best=ob}}catch(e){}return d}
 let S=load();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+addEventListener('pagehide',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+const exportCode=()=>{try{return 'UA1.'+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){return ''}};
+function importCode(c){try{c=String(c||'').trim();if(c.startsWith('UA1.'))c=c.slice(4);const o=JSON.parse(decodeURIComponent(escape(atob(c))));if(!o||typeof o!=='object'||typeof o.coins!=='number'||!o.st)throw 0;localStorage.setItem(KEY,JSON.stringify(o));S=load();save();return true}catch(e){return false}}
 const need=l=>800+l*400;
 const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 function rng(seed){let h=1779033703;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),3432918353);return()=>{h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
@@ -1153,6 +1157,8 @@ function render(id){
    +tg('vib','Titreşim','Vuruş ve patlamalarda titreşim',S.vib?'Açık':'Kapalı')
    +tg('mus','Müzik','Darksynth müzik',S.mus?'Açık':'Kapalı')
    +tg('snd','Efektler','Ateş, patlama ve arayüz sesleri',S.snd?'Açık':'Kapalı')
+   +tg('exp','Kayıt yedeği','İlerlemeni kod olarak kopyala, başka cihazda yükle','Kopyala')
+   +`<div class="set"><input id="impc" placeholder="Kayıt kodunu yapıştır" autocomplete="off" style="flex:1;min-width:0;min-height:44px;background:#05040a;border:1px solid var(--line);color:var(--ink);padding:0 10px;font:16px Rajdhani,sans-serif"><button class="sm" data-act="imp">Yükle</button></div>`
    +tg('tut','Eğitim','Eğitim bölümünü yeniden oyna','Başlat');
   $('sens').addEventListener('input',e=>{S.sens=+e.target.value;$('sensv').textContent=S.sens.toFixed(1);save()});
  }
@@ -1208,6 +1214,8 @@ document.addEventListener('click',e=>{
  else if(a==='setp')show('setp');
  else if(a==='arch')show('arch');
  else if(a==='info')show('infop');
+ else if(a==='set'&&k==='exp'){const c=exportCode();const done=()=>toast('Kayıt kodu kopyalandı');try{navigator.clipboard.writeText(c).then(done,()=>{$('impc').value=c;toast('Kodu kutudan kopyala')})}catch(e){$('impc').value=c;toast('Kodu kutudan kopyala')}return}
+ else if(a==='imp'){const ok=importCode($('impc').value);toast(ok?'Kayıt yüklendi':'Kayıt kodu geçersiz');if(ok)render('setp');return}
  else if(a==='tutskip'){if(tut)endTut()}
  else if(a==='set'){if(k==='ctl')S.ctl=S.ctl==='abs'?'rel':'abs';else if(k==='tut'){S.tut=0;save();startRun('normal');return}else if(k==='mus'){S.mus=S.mus?0:1;music()}else S[k]=S[k]?0:1;save();render('setp')}
  else if(a==='ab')useAb();
